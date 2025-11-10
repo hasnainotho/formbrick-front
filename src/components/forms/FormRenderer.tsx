@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Star } from 'lucide-react';
 import type { Question } from '../../types/form';
 
@@ -28,6 +28,12 @@ export function FormRenderer({
 
     const allConditionsMet = conditions.every(condition => {
       const dependentAnswer = answers[condition.questionId];
+
+      // If the dependent question hasn't been answered yet, allow the
+      // dependent question to be shown so the respondent can provide input.
+      // This prevents a situation where every question is conditional and
+      // nothing is visible on initial render.
+      // if (dependentAnswer === undefined || dependentAnswer === null) return true;
 
       switch (condition.operator) {
         case 'equals':

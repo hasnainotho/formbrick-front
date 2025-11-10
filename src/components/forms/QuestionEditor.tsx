@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, X, Save, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Question, QuestionOption } from '../../types/form';
 
@@ -11,6 +11,25 @@ interface QuestionEditorProps {
 
 export function QuestionEditor({ question, questions = [], onChange, onClose }: QuestionEditorProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [formsList, setFormsList] = useState<Array<{ id: string; title: string }>>([]);
+
+  useEffect(() => {
+    // load available forms so we can present them for set_next_form action
+    let mounted = true;
+    import('../../services/formService').then(mod => {
+      try {
+        mod.formService.getForms('')
+          .then((fs: any[]) => {
+            if (!mounted) return;
+            setFormsList((fs || []).map(f => ({ id: f.id, title: f.title })));
+          })
+          .catch(() => {});
+      } catch (e) {
+        // ignore
+      }
+    });
+    return () => { mounted = false; };
+  }, []);
 
   const addOption = () => {
     const newOption: QuestionOption = {
@@ -251,7 +270,8 @@ export function QuestionEditor({ question, questions = [], onChange, onClose }: 
                     onChange({
                       conditionalLogic: {
                         ...(question.conditionalLogic || {}),
-                        conditions: [...existing, { questionId: '', operator: 'equals', value: '' }],
+                        // default the condition to this question by default
+                        conditions: [...existing, { questionId: question.id || '', operator: 'equals', value: '' }],
                       },
                     });
                   }}
@@ -275,8 +295,8 @@ export function QuestionEditor({ question, questions = [], onChange, onClose }: 
                       className="border border-gray-300 rounded px-2 py-1"
                     >
                       <option value="">-- select question --</option>
-                      {questions.filter(q => q.id !== question.id).map(q => (
-                        <option key={q.id} value={q.id}>{q.questionText}</option>
+                      {questions.map(q => (
+                        <option key={q.id} value={q.id}>{q.id === question.id ? `(this question) ${q.questionText}` : q.questionText}</option>
                       ))}
                     </select>
 
@@ -463,16 +483,20 @@ export function QuestionEditor({ question, questions = [], onChange, onClose }: 
 
                     {act.type === 'set_next_form' && (
                       <div>
-                        <input
-                          type="text"
-                          value={act.next_form_id || ''}
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Next form</label>
+                        <select
+                          value={act.next_form_id || act.nextFormId || ''}
                           onChange={e => {
                             const newActions = (question.conditionalLogic?.workflow || []).map((a: any, i: number) => i === idx ? { ...a, next_form_id: e.target.value } : a);
                             onChange({ conditionalLogic: { ...(question.conditionalLogic || {}), workflow: newActions } });
                           }}
-                          placeholder="next form id"
                           className="w-full border border-gray-300 rounded px-2 py-1"
-                        />
+                        >
+                          <option value="">-- select form --</option>
+                          {formsList.map(f => (
+                            <option key={f.id} value={f.id}>{f.title || f.id}</option>
+                          ))}
+                        </select>
                       </div>
                     )}
                   </div>

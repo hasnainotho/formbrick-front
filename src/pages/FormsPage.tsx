@@ -11,7 +11,7 @@ import type { Form } from '../types/form';
 
 type View = 'list' | 'create' | 'edit' | 'view' | 'fill' | 'analytics';
 
-export function FormsPage({ organizationId, userId }: { organizationId: string; userId: string }) {
+export function FormsPage({ organizationId, userId, userEmail }: { organizationId: string; userId: string, userEmail: string }) {
   const [currentView, setCurrentView] = useState<View>('list');
   const [selectedFormId, setSelectedFormId] = useState<string | null>(null);
   const [currentForm, setCurrentForm] = useState<Form | null>(null);
@@ -182,6 +182,7 @@ export function FormsPage({ organizationId, userId }: { organizationId: string; 
       const resp = await submitResponse({
         formId: selectedFormId,
         respondentId: userId,
+        respondentEmail: userEmail,
         answers: answersArray,
       });
 
@@ -260,6 +261,10 @@ export function FormsPage({ organizationId, userId }: { organizationId: string; 
               onView={formId => {
                 setSelectedFormId(formId);
                 setCurrentView('analytics');
+              }}
+              onFill={formId => {
+                setSelectedFormId(formId);
+                setCurrentView('fill');
               }}
               onEdit={formId => {
                 setSelectedFormId(formId);

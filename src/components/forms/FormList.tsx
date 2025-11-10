@@ -4,12 +4,13 @@ import type { FormWithQuestions } from '../../services/formService';
 interface FormListProps {
   forms: FormWithQuestions[];
   onView: (formId: string) => void;
+  onFill?: (formId: string) => void;
   onEdit: (formId: string) => void;
   onDuplicate: (formId: string) => void;
   onDelete: (formId: string) => void;
 }
 
-export function FormList({ forms, onView, onEdit, onDuplicate, onDelete }: FormListProps) {
+export function FormList({ forms, onView, onFill, onEdit, onDuplicate, onDelete }: FormListProps) {
   const getFormTypeColor = (type: string) => {
     const colors = {
       audit: 'bg-blue-100 text-blue-700',
@@ -54,8 +55,8 @@ export function FormList({ forms, onView, onEdit, onDuplicate, onDelete }: FormL
 
             <div className="space-y-2 mb-4">
               <div className="flex items-center gap-2 text-sm">
-                <span className={`px-2 py-1 rounded text-xs font-medium ${getFormTypeColor(form.form_type)}`}>
-                  {form.form_type.replace('_', ' ')}
+                <span className={`px-2 py-1 rounded text-xs font-medium ${getFormTypeColor(form.form_type ?? 'custom')}`}>
+                  {(form.form_type ?? 'custom').replace('_', ' ')}
                 </span>
               </div>
 
@@ -66,7 +67,7 @@ export function FormList({ forms, onView, onEdit, onDuplicate, onDelete }: FormL
                 </div>
                 <div className="flex items-center gap-1">
                   <Calendar size={16} />
-                  <span>{new Date(form.created_at).toLocaleDateString()}</span>
+                  <span>{form.created_at ? new Date(form.created_at).toLocaleDateString() : '—'}</span>
                 </div>
               </div>
             </div>
@@ -78,6 +79,13 @@ export function FormList({ forms, onView, onEdit, onDuplicate, onDelete }: FormL
               >
                 <Eye size={16} />
                 View
+              </button>
+              <button
+                onClick={() => onFill && onFill(form.id)}
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-green-700 bg-green-50 rounded hover:bg-green-100"
+              >
+                <Users size={16} />
+                Fill
               </button>
               <button
                 onClick={() => onEdit(form.id)}
